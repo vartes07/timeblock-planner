@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TimeBlock Planner</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-mark">TB</div>
+      <div>
+        <h1 class="app-title">TimeBlock</h1>
+        <p class="app-subtitle">Weekly Planner</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="week-label" id="weekLabel"></span>
+      <button class="btn-primary" id="openModalBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Block
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== MAIN GRID ===== -->
+  <main class="planner-wrapper">
+
+    <!-- Time gutter -->
+    <div class="time-gutter" id="timeGutter"></div>
+
+    <!-- Day columns -->
+    <div class="day-columns" id="dayColumns">
+      <!-- Populated by JS -->
+    </div>
+
+  </main>
+
+  <!-- ===== MODAL OVERLAY ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Add Time Block</h2>
+        <button class="modal-close" id="closeModalBtn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="blockForm" autocomplete="off">
+        <input type="hidden" id="editId" />
+
+        <div class="form-row">
+          <div class="form-group form-group--full">
+            <label for="blockTitle">Title</label>
+            <input type="text" id="blockTitle" placeholder="e.g. Deep Work Session" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group form-group--full">
+            <label for="blockDesc">Description</label>
+            <textarea id="blockDesc" placeholder="What are you working on?" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="blockDay">Day</label>
+            <select id="blockDay" required>
+              <option value="">Select day</option>
+              <option value="0">Monday</option>
+              <option value="1">Tuesday</option>
+              <option value="2">Wednesday</option>
+              <option value="3">Thursday</option>
+              <option value="4">Friday</option>
+              <option value="5">Saturday</option>
+              <option value="6">Sunday</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="blockCategory">Category</label>
+            <select id="blockCategory" required>
+              <option value="">Select category</option>
+              <option value="Study">📚 Study</option>
+              <option value="Skill">⚡ Skill</option>
+              <option value="Gym">💪 Gym</option>
+              <option value="Work">💼 Work</option>
+              <option value="German">🇩🇪 German</option>
+              <option value="Break">☕ Break</option>
+              <option value="Personal">🌿 Personal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="blockStart">Start Time</label>
+            <input type="time" id="blockStart" required />
+          </div>
+          <div class="form-group">
+            <label for="blockEnd">End Time</label>
+            <input type="time" id="blockEnd" required />
+          </div>
+          <div class="form-group form-group--color">
+            <label for="blockColor">Colour</label>
+            <input type="color" id="blockColor" value="#6366f1" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-ghost" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="submitBtn">Save Block</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== BLOCK CONTEXT MENU ===== -->
+  <div class="context-menu" id="contextMenu">
+    <button class="context-item" id="ctxEdit">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Edit
+    </button>
+    <button class="context-item context-item--danger" id="ctxDelete">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      Delete
+    </button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
